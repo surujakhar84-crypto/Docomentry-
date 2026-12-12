@@ -1,0 +1,257 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidProject(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 600 &&
+             data.angle is string && data.angle.size() <= 500 &&
+             data.language in ['Hindi', 'English', 'Hinglish'] &&
+             data.tone in ['Investigative', 'Historical', 'Cosmos & Science', 'Mystery', 'Biography'] &&
+             data.status in ['draft', 'researched', 'storyboarded', 'scored'] &&
+             data.researchSummary is string && data.researchSummary.size() <= 6000 &&
+             data.narrativeArc is string && data.narrativeArc.size() <= 4000 &&
+             data.sceneCount is int && data.sceneCount >= 0 && data.sceneCount <= 50 &&
+             data.totalDurationSec is int && data.totalDurationSec >= 0 && data.totalDurationSec <= 7200 &&
+             data.musicPreset is string && data.musicPreset.size() <= 60 &&
+             data.musicBpm is int && data.musicBpm >= 40 && data.musicBpm <= 220 &&
+             data.musicKey is string && data.musicKey.size() <= 50 &&
+             data.musicMood is string && data.musicMood.size() <= 160 &&
+             (!('video3dTransition' in data) || data.video3dTransition in ['CUBE_FLIP', 'DOOR_SWING', 'DEPTH_ZOOM']) &&
+             (!('video3dParticles' in data) || data.video3dParticles is bool) &&
+             (!('video3dIntensity' in data) || (data.video3dIntensity is number && data.video3dIntensity >= 0.0 && data.video3dIntensity <= 1.0)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFact(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.projectId is string && data.projectId.size() >= 1 && data.projectId.size() <= 128 &&
+             data.headline is string && data.headline.size() >= 1 && data.headline.size() <= 240 &&
+             data.detail is string && data.detail.size() >= 1 && data.detail.size() <= 2500 &&
+             data.eraOrDate is string && data.eraOrDate.size() <= 100 &&
+             data.category in ['FACT', 'TIMELINE', 'INSIGHT', 'SOURCE'] &&
+             data.verificationNote is string && data.verificationNote.size() <= 800 &&
+             data.sourceSuggestion is string && data.sourceSuggestion.size() <= 400 &&
+             data.confidence in ['HIGH', 'MEDIUM', 'ARCHIVAL'] &&
+             data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 500 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidScene(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.projectId is string && data.projectId.size() >= 1 && data.projectId.size() <= 128 &&
+             data.sceneNumber is int && data.sceneNumber >= 1 && data.sceneNumber <= 50 &&
+             data.chapterTitle is string && data.chapterTitle.size() >= 1 && data.chapterTitle.size() <= 160 &&
+             data.durationSec is int && data.durationSec >= 3 && data.durationSec <= 180 &&
+             data.visualDirection is string && data.visualDirection.size() >= 1 && data.visualDirection.size() <= 1000 &&
+             data.imagePrompt is string && data.imagePrompt.size() >= 1 && data.imagePrompt.size() <= 1000 &&
+             data.narrationScript is string && data.narrationScript.size() >= 1 && data.narrationScript.size() <= 3000 &&
+             data.factOverlay is string && data.factOverlay.size() <= 280 &&
+             data.musicCue is string && data.musicCue.size() <= 240 &&
+             data.localImagePath is string && data.localImagePath.size() <= 600 &&
+             (!('motion3d' in data) || data.motion3d in ['ORBIT_3D', 'DEPTH_PARALLAX', 'DOLLY_TILT', 'CUBE_REVEAL', 'HOLOGRAM_FLOAT']) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMusicDesign(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.projectId is string && data.projectId.size() >= 1 && data.projectId.size() <= 128 &&
+             data.scoreTitle is string && data.scoreTitle.size() >= 1 && data.scoreTitle.size() <= 160 &&
+             data.mood is string && data.mood.size() >= 1 && data.mood.size() <= 120 &&
+             data.bpm is int && data.bpm >= 40 && data.bpm <= 220 &&
+             data.musicalKey is string && data.musicalKey.size() >= 1 && data.musicalKey.size() <= 50 &&
+             data.chordProgression is string && data.chordProgression.size() >= 1 && data.chordProgression.size() <= 300 &&
+             data.instruments is list && data.instruments.size() <= 15 && (data.instruments.size() == 0 || data.instruments[0] is string) &&
+             data.cueNotes is string && data.cueNotes.size() <= 3000 &&
+             data.presetId in ['MYSTERY', 'WONDER', 'TENSION', 'HOPE', 'EPIC'] &&
+             data.padLevel is number && data.padLevel >= 0.0 && data.padLevel <= 1.0 &&
+             data.pulseLevel is number && data.pulseLevel >= 0.0 && data.pulseLevel <= 1.0 &&
+             data.arpLevel is number && data.arpLevel >= 0.0 && data.arpLevel <= 1.0 &&
+             data.bassLevel is number && data.bassLevel >= 0.0 && data.bassLevel <= 1.0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId}/projects/{projectId} {
+      allow get: if isOwner(userId) && isValidId(projectId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(projectId) &&
+                       incoming().userId == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'topic', 'angle', 'language', 'tone', 'status',
+                         'researchSummary', 'narrativeArc', 'sceneCount', 'totalDurationSec',
+                         'musicPreset', 'musicBpm', 'musicKey', 'musicMood', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'topic', 'angle', 'language', 'tone', 'status',
+                         'researchSummary', 'narrativeArc', 'sceneCount', 'totalDurationSec',
+                         'musicPreset', 'musicBpm', 'musicKey', 'musicMood',
+                         'video3dTransition', 'video3dParticles', 'video3dIntensity',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidProject(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(projectId) &&
+                       isValidProject(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'topic', 'angle', 'language', 'tone', 'status',
+                         'researchSummary', 'narrativeArc', 'sceneCount', 'totalDurationSec',
+                         'musicPreset', 'musicBpm', 'musicKey', 'musicMood',
+                         'video3dTransition', 'video3dParticles', 'video3dIntensity',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(projectId);
+
+      match /facts/{factId} {
+        allow get: if isOwner(userId) && isValidId(projectId) && isValidId(factId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidId(factId) &&
+                         incoming().userId == userId &&
+                         incoming().projectId == projectId &&
+                         incoming().keys().hasAll([
+                           'userId', 'projectId', 'headline', 'detail', 'eraOrDate', 'category',
+                           'verificationNote', 'sourceSuggestion', 'confidence', 'sortOrder',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'projectId', 'headline', 'detail', 'eraOrDate', 'category',
+                           'verificationNote', 'sourceSuggestion', 'confidence', 'sortOrder',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidFact(incoming()) &&
+                         exists(/databases/$(database)/documents/users/$(userId)/projects/$(projectId));
+
+        allow update: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidId(factId) &&
+                         isValidFact(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().projectId == existing().projectId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'headline', 'detail', 'eraOrDate', 'category',
+                           'verificationNote', 'sourceSuggestion', 'confidence', 'sortOrder', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(projectId) && isValidId(factId);
+      }
+
+      match /scenes/{sceneId} {
+        allow get: if isOwner(userId) && isValidId(projectId) && isValidId(sceneId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidId(sceneId) &&
+                         incoming().userId == userId &&
+                         incoming().projectId == projectId &&
+                         incoming().keys().hasAll([
+                           'userId', 'projectId', 'sceneNumber', 'chapterTitle', 'durationSec',
+                           'visualDirection', 'imagePrompt', 'narrationScript', 'factOverlay',
+                           'musicCue', 'localImagePath', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'projectId', 'sceneNumber', 'chapterTitle', 'durationSec',
+                           'visualDirection', 'imagePrompt', 'narrationScript', 'factOverlay',
+                           'musicCue', 'localImagePath', 'motion3d', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidScene(incoming()) &&
+                         exists(/databases/$(database)/documents/users/$(userId)/projects/$(projectId));
+
+        allow update: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidId(sceneId) &&
+                         isValidScene(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().projectId == existing().projectId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'sceneNumber', 'chapterTitle', 'durationSec', 'visualDirection',
+                           'imagePrompt', 'narrationScript', 'factOverlay', 'musicCue',
+                           'localImagePath', 'motion3d', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(projectId) && isValidId(sceneId);
+      }
+
+      match /musicDesigns/{designId} {
+        allow get: if isOwner(userId) && isValidId(projectId) && isValidId(designId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidId(designId) &&
+                         incoming().userId == userId &&
+                         incoming().projectId == projectId &&
+                         incoming().keys().hasAll([
+                           'userId', 'projectId', 'scoreTitle', 'mood', 'bpm', 'musicalKey',
+                           'chordProgression', 'instruments', 'cueNotes', 'presetId',
+                           'padLevel', 'pulseLevel', 'arpLevel', 'bassLevel', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'projectId', 'scoreTitle', 'mood', 'bpm', 'musicalKey',
+                           'chordProgression', 'instruments', 'cueNotes', 'presetId',
+                           'padLevel', 'pulseLevel', 'arpLevel', 'bassLevel', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidMusicDesign(incoming()) &&
+                         exists(/databases/$(database)/documents/users/$(userId)/projects/$(projectId));
+
+        allow update: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidId(designId) &&
+                         isValidMusicDesign(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().projectId == existing().projectId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'scoreTitle', 'mood', 'bpm', 'musicalKey', 'chordProgression',
+                           'instruments', 'cueNotes', 'presetId', 'padLevel', 'pulseLevel',
+                           'arpLevel', 'bassLevel', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(projectId) && isValidId(designId);
+      }
+    }
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "entities": {
+    "DocumentaryProject": {
+      "title": "DocumentaryProject",
+      "description": "A cloud-synced documentary project containing research summary, tone, language, and music metadata.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "title": { "type": "string", "description": "Documentary title" },
+        "topic": { "type": "string", "description": "Core subject or research prompt" },
+        "angle": { "type": "string", "description": "Editorial perspective or question" },
+        "language": { "type": "string", "enum": ["Hindi", "English", "Hinglish"] },
+        "tone": { "type": "string", "enum": ["Investigative", "Historical", "Cosmos & Science", "Mystery", "Biography"] },
+        "status": { "type": "string", "enum": ["draft", "researched", "storyboarded", "scored"] },
+        "researchSummary": { "type": "string", "description": "Executive thesis and synthesis" },
+        "narrativeArc": { "type": "string", "description": "Four-act documentary narrative structure" },
+        "sceneCount": { "type": "integer" },
+        "totalDurationSec": { "type": "integer" },
+        "musicPreset": { "type": "string" },
+        "musicBpm": { "type": "integer" },
+        "musicKey": { "type": "string" },
+        "musicMood": { "type": "string" },
+        "video3dTransition": { "type": "string", "enum": ["CUBE_FLIP", "DOOR_SWING", "DEPTH_ZOOM"] },
+        "video3dParticles": { "type": "boolean" },
+        "video3dIntensity": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Submitted via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Submitted via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "title", "topic", "angle", "language", "tone", "status", "researchSummary", "narrativeArc", "sceneCount", "totalDurationSec", "musicPreset", "musicBpm", "musicKey", "musicMood", "createdAt", "updatedAt"]
+    },
+    "ResearchFact": {
+      "title": "ResearchFact",
+      "description": "A verified fact, timeline node, or archival insight for a documentary project.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "headline": { "type": "string" },
+        "detail": { "type": "string" },
+        "eraOrDate": { "type": "string" },
+        "category": { "type": "string", "enum": ["FACT", "TIMELINE", "INSIGHT", "SOURCE"] },
+        "verificationNote": { "type": "string" },
+        "sourceSuggestion": { "type": "string" },
+        "confidence": { "type": "string", "enum": ["HIGH", "MEDIUM", "ARCHIVAL"] },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "projectId", "headline", "detail", "eraOrDate", "category", "verificationNote", "sourceSuggestion", "confidence", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "StoryboardScene": {
+      "title": "StoryboardScene",
+      "description": "A single scene in a documentary storyboard with narration, visual direction, 3D motion, and generated visual references.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "sceneNumber": { "type": "integer" },
+        "chapterTitle": { "type": "string" },
+        "durationSec": { "type": "integer" },
+        "visualDirection": { "type": "string" },
+        "imagePrompt": { "type": "string" },
+        "narrationScript": { "type": "string" },
+        "factOverlay": { "type": "string" },
+        "musicCue": { "type": "string" },
+        "localImagePath": { "type": "string" },
+        "motion3d": { "type": "string", "enum": ["ORBIT_3D", "DEPTH_PARALLAX", "DOLLY_TILT", "CUBE_REVEAL", "HOLOGRAM_FLOAT"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "projectId", "sceneNumber", "chapterTitle", "durationSec", "visualDirection", "imagePrompt", "narrationScript", "factOverlay", "musicCue", "localImagePath", "createdAt", "updatedAt"]
+    },
+    "MusicDesign": {
+      "title": "MusicDesign",
+      "description": "Custom AI-generated and user-tuned documentary musical score configuration.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "scoreTitle": { "type": "string" },
+        "mood": { "type": "string" },
+        "bpm": { "type": "integer" },
+        "musicalKey": { "type": "string" },
+        "chordProgression": { "type": "string" },
+        "instruments": { "type": "array" },
+        "cueNotes": { "type": "string" },
+        "presetId": { "type": "string", "enum": ["MYSTERY", "WONDER", "TENSION", "HOPE", "EPIC"] },
+        "padLevel": { "type": "number" },
+        "pulseLevel": { "type": "number" },
+        "arpLevel": { "type": "number" },
+        "bassLevel": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "projectId", "scoreTitle", "mood", "bpm", "musicalKey", "chordProgression", "instruments", "cueNotes", "presetId", "padLevel", "pulseLevel", "arpLevel", "bassLevel", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/DocumentaryProject" },
+      "description": "User-owned documentary projects synced to Firestore."
+    },
+    "/users/{userId}/projects/{projectId}/facts/{factId}": {
+      "schema": { "$ref": "#/entities/ResearchFact" },
+      "description": "Deep research facts and timeline entries for a documentary project."
+    },
+    "/users/{userId}/projects/{projectId}/scenes/{sceneId}": {
+      "schema": { "$ref": "#/entities/StoryboardScene" },
+      "description": "Documentary storyboard scenes, narration, and generated visual references."
+    },
+    "/users/{userId}/projects/{projectId}/musicDesigns/{designId}": {
+      "schema": { "$ref": "#/entities/MusicDesign" },
+      "description": "Custom documentary score blueprints and synthesizer layer levels."
+    }
+  }
+}

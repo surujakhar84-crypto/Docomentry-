@@ -1,0 +1,6 @@
+{
+  "name": "DocuForge",
+  "description": "Cloud-synced AI documentary studio with deep research, verified facts, scene visuals, and custom music design.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
